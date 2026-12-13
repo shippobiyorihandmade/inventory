@@ -4375,12 +4375,12 @@ function printStocktake(type) {
   var jissiDate = inStMode ? dateStr : '　　　　年　　月　　日';
   var cats = {};
   list.forEach(function(i) { var c = i.cat || '未分類'; if (!cats[c]) cats[c] = []; cats[c].push(i); });
-  var totalAsset = list.reduce(function(a, i) { var uv = isProduct ? (calcCost(i) || i.sp || 0) : (i.mc || 0); return a + uv * i.stock; }, 0);
+  var totalAsset = list.reduce(function(a, i) { var uv = isProduct ? (calcCost(i) || 0) : (i.mc || 0); return a + uv * i.stock; }, 0);
   var sectionsHtml = Object.keys(cats).map(function(cat) {
     var rows = cats[cat];
-    var catAsset = rows.reduce(function(a, i) { var uv = isProduct ? (calcCost(i) || i.sp || 0) : (i.mc || 0); return a + uv * i.stock; }, 0);
+    var catAsset = rows.reduce(function(a, i) { var uv = isProduct ? (calcCost(i) || 0) : (i.mc || 0); return a + uv * i.stock; }, 0);
     var tbody = rows.map(function(i, idx) {
-      var unitVal = isProduct ? (calcCost(i) || i.sp || 0) : (i.mc || 0);
+      var unitVal = isProduct ? (calcCost(i) || 0) : (i.mc || 0);
       var assetVal = unitVal * i.stock;
       // 棚卸モード中なら実数・差分を自動入力するにゃ
       var jissCell = '';
