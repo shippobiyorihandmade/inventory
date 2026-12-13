@@ -2355,13 +2355,17 @@ function clearMkPhoto() {
 // 署名付きURL（Storage非公開対応）
 // ══════════════════════════════════════════════
 var _signedUrlCache = {}; // { 'bucket:path': { url, exp } }
-
+function waitImages(root) {
+  var imgs = Array.from(root.querySelectorAll('img'));
+  return Promise.all(imgs.map(function(img) {
+    return img.complete ? Promise.resolve() : new Promise(function(r) { img.onload = img.onerror = r; });
+  }));
+}
 async function getSignedUrl(bucket, path) {
   if (!path) return '';
   // フルURLが渡された場合はpathだけ抽出するにゃ
   var cleanPath = path
-    .replace(/.*\/storage\/v1\/object\/public\// + bucket + '\/', '')
-    .replace(/.*\/storage\/v1\/object\/sign\// + bucket + '\/', '')
+    .replace(new RegExp('.*/storage/v1/object/(public|sign)/' + bucket + '/'), '')
     .split('?')[0];
 
   var cacheKey = bucket + ':' + cleanPath;
@@ -5145,6 +5149,7 @@ async function printInvoice() {
   document.getElementById('invoice-print-area').innerHTML = html;
   // 納品書エリアをクリアして干渉を防ぐ
   document.getElementById('delivery-print-area').innerHTML = '';
+  await waitImages(document.getElementById('invoice-print-area'));
   window.print();
 
   // 印刷後に在庫・販売記録への反映を確認
@@ -5278,6 +5283,7 @@ async function printDelivery() {
   document.getElementById('print-area').innerHTML = '';
   document.getElementById('invoice-print-area').innerHTML = '';
   document.getElementById('estimate-print-area').innerHTML = '';
+  await waitImages(document.getElementById('delivery-print-area'));
   window.print();
 
   // 印刷後に在庫移動を確認するにゃ
@@ -6104,6 +6110,7 @@ async function printEstimate() {
   document.getElementById('invoice-print-area').innerHTML = '';
   var pg = document.getElementById('pg-delivery');
   if (pg) pg.style.display = 'none';
+  await waitImages(document.getElementById('estimate-print-area'));
   window.print();
   setTimeout(function() {
     if (pg) pg.style.display = '';
