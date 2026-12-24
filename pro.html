@@ -1786,6 +1786,10 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:#faf7f3;}
         <div><label>現在の在庫数 *</label><input type="number" id="imStock" value="0" min="0" step="0.01"></div>
         <div><label>低在庫アラート（以下で警告）</label><div style="display:flex;gap:6px;align-items:center"><select id="imMinMode" style="width:auto;flex-shrink:0" onchange="var off=this.value==='off';document.getElementById('imMin').style.display=off?'none':'block'"><option value="on">設定する</option><option value="off">なし</option></select><input type="number" id="imMin" value="3" min="0" style="flex:1"></div></div>
       </div>
+      <div class="fr c2">
+        <div><label>色/柄</label><input type="text" id="imColor" placeholder="例：ネイビー、花柄"></div>
+        <div></div>
+      </div>
       <div id="imProd">
         <div class="fr c2">
           <div><label>販売価格（円）</label><input type="number" id="imSP"></div>
@@ -1816,12 +1820,8 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:#faf7f3;}
           <div><label>仕入れ先</label><input type="text" id="imSup"></div>
         </div>
         <div class="fr c2">
-          <div><label>色/柄</label><input type="text" id="imColor" placeholder="例：ネイビー、花柄"></div>
           <div><label>ブランド/メーカー</label><input type="text" id="imBrand" placeholder="例：KOKKA、CHECK&STRIPE"></div>
-        </div>
-        <div class="fr c2">
           <div><label>生地幅（cm、任意）</label><input type="number" id="imFW"></div>
-          <div></div>
         </div>
       </div>
       <div class="fr c2">
@@ -2770,6 +2770,7 @@ function showDetail(id) {
   var rows = [];
   rows.push(['在庫', '<span class="mn fw7" style="font-size:16px">' + i.stock + '</span> ' + (i.unit || '個') + '  ' + st]);
   if (i.cat) rows.push(['カテゴリ', i.cat]);
+  if (i.color) rows.push(['色/柄', i.color]);
   if (i.type === 'product') {
     if (i.code) rows.push(['管理番号', '<span class="mn">' + i.code + '</span>']);
     if (i.locations && Object.keys(i.locations).length) {
@@ -2783,7 +2784,6 @@ function showDetail(id) {
     if (i.mc) rows.push(['仕入れ単価', '<span class="mn">' + yen(i.mc) + '</span>/' + (i.unit || '個')]);
     var asset = i.mc && i.stock ? Math.round(i.mc * i.stock) : 0;
     if (asset) rows.push(['棚卸資産額', '<span class="mn fw7" style="color:var(--ac3)">' + yen(asset) + '</span><span class="ts tm">（' + i.stock + (i.unit||'個') + ' × ' + yen(i.mc) + '/' + (i.unit||'個') + '）</span>']);
-    if (i.color) rows.push(['色/柄', i.color]);
     if (i.brand) rows.push(['ブランド/メーカー', i.brand]);
     if (i.sup) rows.push(['購入先', i.sup]);
     if (i.code) rows.push(['管理番号', '<span class="mn">' + i.code + '</span>']);
@@ -2828,7 +2828,7 @@ function rProds() {
       stRow = '<div style="margin-top:9px;padding:9px 11px;background:' + (diff !== null && diff !== 0 ? '#fff9e6' : 'var(--sf2)') + ';border-radius:8px;border:1px solid ' + (diff !== null && diff !== 0 ? '#f0d060' : 'var(--bd)') + ';display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="ts fw7" style="color:var(--ac3)">✅ 棚卸</span><span class="ts tm">システム: <b class="mn">' + i.stock + '</b>' + (i.unit || '個') + '</span><div style="display:flex;align-items:center;gap:6px"><span class="ts tm">実数:</span><input type="number" value="' + (actual !== undefined ? actual : '') + '" min="0" step="0.01" placeholder="入力..." data-stid="' + i.id + '" style="width:80px;padding:5px 8px;font-size:13px" onclick="event.stopPropagation()" onchange="setSTc(\'' + i.id + '\',this.value)"><span class="ts tm">' + (i.unit || '個') + '</span></div>' + (diff !== null ? '<span class="ts stDiff" data-stid="' + i.id + '">差分: ' + diffHtml + '</span>' : '<span class="ts stDiff" data-stid="' + i.id + '"></span>') + '</div>';
     }
     var thumb = i.photo ? '<div class="simg-wrap" data-bucket="item-photos" data-path="' + i.photo + '" style="width:60px;height:60px;border-radius:7px;border:1px solid var(--bd);background:var(--sf2);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center"><span style="font-size:22px">🎨</span></div>' : '<div style="width:60px;height:60px;background:var(--sf2);border-radius:7px;border:1px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px">🎨</div>';
-    return '<div class="ic" style="cursor:pointer" onclick="showDetail(\'' + i.id + '\')"><div class="icb"><div class="ict">' + thumb + '<div class="ici"><div class="icn">' + i.name + (i.cat ? '<span class="ts tm" style="font-weight:400;margin-left:7px">' + i.cat + '</span>' : '') + '</div><div class="icm"><span class="mn fw7" style="font-size:16px;color:' + sc + '">' + i.stock + '<small class="tm" style="font-size:11px;font-weight:400"> ' + (i.unit || '個') + '</small></span>' + (i.sp ? '<span class="ts">売価: <b>' + yen(i.sp) + '</b></span>' : '') + (cost ? '<span class="ts tm">原価: ' + yen(cost) + '</span>' : '') + (margin !== null ? '<span class="mgb ' + (margin >= 40 ? 'mgg' : 'mgr') + '">粗利 ' + margin + '%</span>' : '') + st + '</div>' + rh + (i.memo ? '<div class="ts tm m8">' + i.memo + '</div>' : '') + stRow + '</div><div class="ica"><button class="bi" onclick="event.stopPropagation();editItem(\'' + i.id + '\')">✏️</button><button class="bi bdl" onclick="event.stopPropagation();delItem(\'' + i.id + '\')">🗑</button></div></div></div></div>';
+    return '<div class="ic" style="cursor:pointer" onclick="showDetail(\'' + i.id + '\')"><div class="icb"><div class="ict">' + thumb + '<div class="ici"><div class="icn">' + i.name + (i.cat ? '<span class="ts tm" style="font-weight:400;margin-left:7px">' + i.cat + '</span>' : '') + (i.color ? '<span class="ts tm" style="font-weight:400;margin-left:7px">🎨 ' + i.color + '</span>' : '') + '</div><div class="icm"><span class="mn fw7" style="font-size:16px;color:' + sc + '">' + i.stock + '<small class="tm" style="font-size:11px;font-weight:400"> ' + (i.unit || '個') + '</small></span>' + (i.sp ? '<span class="ts">売価: <b>' + yen(i.sp) + '</b></span>' : '') + (cost ? '<span class="ts tm">原価: ' + yen(cost) + '</span>' : '') + (margin !== null ? '<span class="mgb ' + (margin >= 40 ? 'mgg' : 'mgr') + '">粗利 ' + margin + '%</span>' : '') + st + '</div>' + rh + (i.memo ? '<div class="ts tm m8">' + i.memo + '</div>' : '') + stRow + '</div><div class="ica"><button class="bi" onclick="event.stopPropagation();editItem(\'' + i.id + '\')">✏️</button><button class="bi bdl" onclick="event.stopPropagation();delItem(\'' + i.id + '\')">🗑</button></div></div></div></div>';
   }).join('');
   setTimeout(function(){ loadSignedImages(document.getElementById('prodList')); }, 100);
 }
@@ -3079,7 +3079,7 @@ function rMkREdit() {
   var el = document.getElementById('mkREdit');
   if (!mkRec.length) { el.innerHTML = '<p class="ts tm">材料が登録されていません。上の「＋ 材料追加」から追加できます。</p>'; document.getElementById('mkRCalc').innerHTML = ''; return; }
   el.innerHTML = mkRec.map(function(r, idx) {
-    var opts = '<option value="">― 材料を選択 ―</option>' + mats.map(function(m) { var label = m.name + (m.color ? '【' + m.color + '】' : ''); return '<option value="' + m.id + '" ' + (m.id === r.mid ? 'selected' : '') + '>' + label + '</option>'; }).join('');
+    var opts = '<option value="">― 材料を選択 ―</option>' + mats.filter(function(m) { return m.stock > 0 || m.id === r.mid; }).map(function(m) { var label = m.name + (m.color ? '【' + m.color + '】' : ''); return '<option value="' + m.id + '" ' + (m.id === r.mid ? 'selected' : '') + '>' + label + '</option>'; }).join('');
     var mat = r.mid ? items.find(function(m) { return m.id === r.mid; }) : null;
     var disp = mkQMode === 'total' ? Math.round(r.qty * qty * 100) / 100 : r.qty;
     return '<div class="rl" style="flex-wrap:wrap"><select style="flex:1;min-width:110px" onchange="mkRec[' + idx + '].mid=this.value;rMkREdit()">' + opts + '</select><div style="display:flex;align-items:center;gap:4px"><input type="number" style="width:68px" value="' + disp + '" min="0.01" step="0.01" onchange="var _v=parseFloat(this.value)||0;mkRec[' + idx + '].qty=(mkQMode===\'total\'?_v/getMkQty():_v);rMkREdit()"><span class="ts tm">' + (mat ? mat.unit || '' : '') + '</span></div><button class="bi bdl" onclick="mkRec.splice(' + idx + ',1);rMkREdit()">✕</button></div>';
@@ -4363,16 +4363,17 @@ function printStocktake(type) {
       return '<tr>'
         + '<td>' + (idx + 1) + '</td>'
         + '<td><b>' + i.name + '</b>' + (i.memo ? '<br><span style="font-size:10px;color:#888">' + i.memo + '</span>' : '') + '</td>'
-        + '<td>' + (i.unit || '個') + '</td>'
+        + '<td>' + (i.color || '') + '</td>'
         + '<td class="num">' + (unitVal ? '¥' + unitVal.toLocaleString() : '—') + '</td>'
         + '<td class="num">' + i.stock + '</td>'
+        + '<td>' + (i.unit || '個') + '</td>'
         + '<td class="num">' + (unitVal && i.stock ? '¥' + Math.round(assetVal).toLocaleString() : '—') + '</td>'
         + '<td class="act" style="text-align:center;font-size:12px">' + jissCell + '</td>'
         + '</tr>';
     }).join('');
     // 棚卸モード中は列ヘッダーを変えるにゃ
     var jissHeader = inStMode ? '実数（差分）' : '実数(確認)';
-    return '<div class="pr-section"><div class="pr-section-title">' + cat + '</div><table class="pr-table"><thead><tr><th style="width:28px">No.</th><th>' + (isProduct ? '商品名' : '材料名') + '</th><th style="width:36px">単位</th><th style="width:72px">' + (isProduct ? '原価' : '単価') + '</th><th style="width:60px">実在庫</th><th style="width:80px">棚卸資産額</th><th style="width:64px">' + jissHeader + '</th></tr></thead><tbody>' + tbody + '<tr class="pr-total-row"><td colspan="5" style="text-align:right">「' + cat + '」小計</td><td class="num">' + (catAsset ? '¥' + Math.round(catAsset).toLocaleString() : '—') + '</td><td></td></tr></tbody></table></div>';
+    return '<div class="pr-section"><div class="pr-section-title">' + cat + '</div><table class="pr-table"><thead><tr><th style="width:28px">No.</th><th>' + (isProduct ? '商品名' : '材料名') + '</th><th style="width:80px">色・柄</th><th style="width:72px">' + (isProduct ? '原価' : '単価') + '</th><th style="width:60px">実在庫</th><th style="width:36px">単位</th><th style="width:80px">棚卸資産額</th><th style="width:64px">' + jissHeader + '</th></tr></thead><tbody>' + tbody + '<tr class="pr-total-row"><td colspan="6" style="text-align:right">「' + cat + '」小計</td><td class="num">' + (catAsset ? '¥' + Math.round(catAsset).toLocaleString() : '—') + '</td><td></td></tr></tbody></table></div>';
   }).join('');
   var html = '<div class="pr-header"><div><div class="pr-title">' + title + '</div><div class="pr-sub">棚卸実施日: ' + jissiDate + '</div></div><div class="pr-date">出力日: ' + dateStr + '<br>アイテム数: ' + list.length + '件</div></div>' + sectionsHtml + '<div class="pr-summary">棚卸資産合計: <b>¥' + Math.round(totalAsset).toLocaleString() + '</b></div>';
   document.getElementById('print-area').innerHTML = html;
@@ -4534,9 +4535,15 @@ async function execReturn() {
   rDeliveryPg();
 }
 
+function dlvHandStock(i) {
+  var consigned = 0;
+  if (i.locations) Object.keys(i.locations).forEach(function(k) { if (k !== '手元') consigned += (i.locations[k] || 0); });
+  return (i.stock || 0) - consigned;
+}
+
 function addDlvLine() {
-  var prods = items.filter(function(i) { return i.type === 'product'; });
-  if (!prods.length) { alert('完成品が登録されていません'); return; }
+  var prods = items.filter(function(i) { return i.type === 'product' && dlvHandStock(i) > 0; });
+  if (!prods.length) { alert('手元に在庫のある完成品がありません'); return; }
   dlvLines.push({ itemId: prods[0].id, qty: 1, price: prods[0].sp || 0 });
   renderDlvLines();
 }
@@ -4552,7 +4559,7 @@ function renderDlvLines() {
   var opts = prods.map(function(i) { return '<option value="' + i.id + '">' + i.name + (i.color ? ' (' + i.color + ')' : '') + '</option>'; }).join('');
   el.innerHTML = dlvLines.map(function(line, idx) {
     var item = items.find(function(i) { return i.id === line.itemId; }) || prods[0];
-    var selOpts = prods.map(function(i) {
+    var selOpts = prods.filter(function(i) { return dlvHandStock(i) > 0 || i.id === line.itemId; }).map(function(i) {
       return '<option value="' + i.id + '"' + (i.id === line.itemId ? ' selected' : '') + '>' + i.name + (i.color ? ' (' + i.color + ')' : '') + '</option>';
     }).join('');
     return '<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap">'
@@ -5269,9 +5276,7 @@ function applyDeliveryLocation(dest) {
     if (!item) return;
     // 現在地ごとの在庫を更新するにゃ
     if (!item.locations) item.locations = {};
-    var hand = (item.locations['手元'] || item.stock);
-    if (!item.locations['手元'] && item.stock) item.locations['手元'] = item.stock;
-    var handStock = item.locations['手元'] || 0;
+    var handStock = Math.max(0, dlvHandStock(item));
     var move = Math.min(line.qty, handStock);
     item.locations['手元'] = Math.max(0, handStock - move);
     item.locations[dest] = (item.locations[dest] || 0) + move;
